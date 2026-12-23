@@ -1,56 +1,41 @@
-```groovy
 pipeline {
     agent any
 
-    options {
-        skipDefaultCheckout(true)
+    environment {
+        REGISTRY = "localhost:5000"
+        IMAGE_NAME = "abh-app"
     }
 
     stages {
-
         stage('1. Checkout Code') {
             steps {
-                echo 'Downloading source code from GitHub'
                 checkout scm
             }
         }
 
         stage('2. Application Build & Test') {
             steps {
-                echo 'Checking Python version'
-
-                bat '"C://Users//STUDENT//AppData//Local//Programs//Python//Python313//python.exe" --version'
-
-                echo 'Running Python application'
-
-                bat '"C://Users//STUDENT//AppData//Local//Programs//Python//Python313//python.exe" app.py'
+                bat '"C:\\Users\\STUDENT\\AppData\\Local\\Microsoft\\WindowsApps\\python.exe" app.py'
             }
         }
 
         stage('3. Build & Tag Docker Image') {
             steps {
-                echo 'Building Docker image'
-
-                bat 'docker build -t localhost:5000/myapp:latest .'
+                bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\\" build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
             }
         }
 
         stage('4. Push Image to Registry') {
             steps {
-                echo 'Pushing Docker image'
-
-                bat 'docker push localhost:5000/myapp:latest'
+                bat "\"C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe\" push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
+               
             }
         }
     }
 
     post {
         success {
-            echo 'SUCCESS: All pipeline stages completed!'
-        }
-
-        failure {
-            echo 'ERROR: Pipeline execution failed!'
+            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
         }
     }
 }
