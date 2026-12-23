@@ -1,38 +1,57 @@
+```groovy
 pipeline {
     agent any
 
+    options {
+        skipDefaultCheckout(true)
+    }
+
     stages {
-        stage('Checkout') {
+
+        stage('1. Checkout Code') {
             steps {
+                echo 'Downloading source code from GitHub'
                 checkout scm
             }
         }
 
-        stage('Check Python') {
+        stage('2. Application Build & Test') {
             steps {
-                bat 'python --version'
+                echo 'Checking Python version'
+
+                bat '"C:/Users/STUDENT/AppData/Local/Programs/Python/Python313/python.exe" --version'
+
+                echo 'Running Python application'
+
+                bat '"C:/Users/STUDENT/AppData/Local/Programs/Python/Python313/python.exe" app.py'
             }
         }
 
-        stage('Run Python') {
+        stage('3. Build & Tag Docker Image') {
             steps {
-                bat 'python app.py'
+                echo 'Building Docker image'
+
+                bat 'docker build -t localhost:5000/myapp:latest .'
             }
         }
 
-        stage('Check Docker') {
+        stage('4. Push Image to Registry') {
             steps {
-                bat 'docker --version'
+                echo 'Pushing Docker image'
+
+                bat 'docker push localhost:5000/myapp:latest'
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline executed successfully!'
+            echo 'SUCCESS: All pipeline stages completed!'
         }
+
         failure {
-            echo 'Pipeline failed!'
+            echo 'ERROR: Pipeline execution failed!'
         }
     }
 }
+```
